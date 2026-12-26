@@ -13,7 +13,7 @@ button{font:inherit;cursor:pointer;border:0}
 nav button{flex:1;padding:9px 4px;border-radius:30px;background:#fff;color:var(--navy);font-weight:700}
 nav button[aria-pressed=true]{background:var(--yellow)}
 .row{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.name{font-weight:900;display:flex;align-items:center;gap:12px}.pic{width:62px;height:62px;flex:none;background:#eef1fc;border-radius:14px;padding:6px}.name small{font-weight:500;opacity:.65;margin-inline-start:8px}
+.name{font-weight:900;display:flex;align-items:center;gap:12px}.pic{width:62px;height:62px;flex:none;background:#eef1fc;border-radius:14px;padding:6px}.rate{font-size:13px;font-weight:700;color:#0a6fb0}.name small{font-weight:500;opacity:.65;margin-inline-start:8px}
 .opt{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px}
 .opt span{font-weight:700;font-size:15px}.step{display:flex;align-items:center;gap:10px}
 .step button{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-size:20px;line-height:1}
@@ -64,20 +64,21 @@ const pic=(c,i)=>`<svg class="pic" viewBox="0 0 64 64" aria-hidden="true">${ICON
 const items={};
 const conv=(id,a)=>a.map((r,i)=>{let opts;
  if(id=="c")opts=r[2]==null?[["",null,""]]:[["مكوى",r[2],""],["دراي كلين",r[3],""]];
+ else if(r[3]=="للمتر")opts=[...[["صغيرة 1.5×2 (3 متر)",3],["وسط 2×3 (6 متر)",6],["كبيرة 3×4 (12 متر)",12]].map(([l,m])=>[l,r[2]*m,"تقريبي"]),["مش عارف المقاس",null,"قياس"]];
  else opts=[["",r[2],r[3]||""]];
- return {pic:pic("chs".indexOf(id),i),ar:r[0],en:r[1],opts:opts.map((o,j)=>{const k=id+i+"_"+j;items[k]={label:r[0]+(o[0]?" - "+o[0]:""),price:o[1],note:o[2]};return [k,...o]})}});
+ return {rate:r[3]=="للمتر"?r[2]:0,pic:pic("chs".indexOf(id),i),ar:r[0],en:r[1],opts:opts.map((o,j)=>{const k=id+i+"_"+j;items[k]={label:r[0]+(o[0]?" - "+o[0]:""),price:o[1],note:o[2]};return [k,...o]})}});
 const cats=[["ملابس",conv("c",clothes)],["مفروشات وسجاد",conv("h",home)],["أحذية وشنط",conv("s",shoes)]];
 const saved=window.claude?.hot?.data||{};
 let qty=saved.qty||{},tab=saved.tab||0;
 window.claude?.hot?.snapshot?.(()=>({qty,tab}));
-const price=(p,n)=>p==null?"حسب الشغل":(n=="تبدأ من"?"تبدأ من "+p:p)+" ج"+(n=="للمتر"?" للمتر":"");
+const price=(p,n)=>p==null?(n=="قياس"?"هنقيسها ونبلغك بالسعر":"حسب الشغل"):(n=="تبدأ من"?"تبدأ من "+p:p)+" ج"+(n=="للمتر"?" للمتر":"");
 function draw(){
  nav.innerHTML=cats.map((c,i)=>`<button data-t="${i}" aria-pressed="${i==tab}">${c[0]}</button>`).join("");
- list.innerHTML=cats[tab][1].map(r=>`<div class="row"><div class="name">${r.pic}<div>${r.ar}<small>${r.en}</small></div></div>`+r.opts.map(([k,l,p,n])=>`<div class="opt"><span>${l?l+": ":""}${price(p,n)}</span><div class="step">${qty[k]?`<button class="m" data-k="${k}" data-d="-1" aria-label="نقص">−</button><b>${qty[k]}</b>`:""}<button data-k="${k}" data-d="1" aria-label="زود">+</button></div></div>`).join("")+`</div>`).join("");
+ list.innerHTML=cats[tab][1].map(r=>`<div class="row"><div class="name">${r.pic}<div>${r.ar}<small>${r.en}</small>${r.rate?`<div class="rate">${r.rate} ج للمتر المربع. السعر النهائي بعد القياس</div>`:""}</div></div>`+r.opts.map(([k,l,p,n])=>`<div class="opt"><span>${l?l+": ":""}${price(p,n)}</span><div class="step">${qty[k]?`<button class="m" data-k="${k}" data-d="-1" aria-label="نقص">−</button><b>${qty[k]}</b>`:""}<button data-k="${k}" data-d="1" aria-label="زود">+</button></div></div>`).join("")+`</div>`).join("");
  let total=0,n=0,approx=false,lines=[];
- for(const k in qty){const it=items[k],q=qty[k];n+=q;
+ for(const k in qty){if(!items[k]){delete qty[k];continue}const it=items[k],q=qty[k];n+=q;
   if(it.price==null||it.note)approx=true; if(it.price!=null)total+=it.price*q;
-  lines.push(`- ${it.label} × ${q}${it.note=="للمتر"?" متر":""}`);}
+  lines.push(`- ${it.label} × ${q}`);}
  const msg=n?`أهلاً بيست كلين، عايز أطلب:\n${lines.join("\n")}\nالإجمالي المبدئي: ${total} جنيه`:"أهلاً بيست كلين، عايز أستفسر";
  wa.href="https://wa.me/201002511414?text="+encodeURIComponent(msg);
  wa.textContent=n?`ابعت الطلب على واتساب (${n}) · ${total} ج${approx?" مبدئياً":""}`:"كلمنا على واتساب";
