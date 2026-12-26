@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منيو بيست كلين</title>
+<meta name="claude:search" content="منيو إلكتروني لمغسلة بيست كلين: أسعار المكوى والدراي كلين للملابس، وغسيل المفروشات والسجاد والأحذية والشنط. العميل يختار القطع ويبعت الطلب على واتساب.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#020463;--yellow:#ffc200}
+*{box-sizing:border-box;margin:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--navy);color:var(--navy);padding-bottom:110px}
+main{max-width:560px;margin:auto;padding:14px}
+header{background:#fff;border-radius:18px;padding:16px;text-align:center}header img{width:100%;max-width:340px}header p{font-size:14px;font-weight:700}
+nav{position:sticky;top:0;background:var(--navy);display:flex;gap:8px;padding:10px 0;z-index:2}
+button{font:inherit;cursor:pointer;border:0}
+nav button{flex:1;padding:9px 4px;border-radius:30px;background:#fff;color:var(--navy);font-weight:700}
+nav button[aria-pressed=true]{background:var(--yellow)}
+.row{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.name{font-weight:900;display:flex;align-items:center;gap:12px}.pic{width:62px;height:62px;flex:none;background:#eef1fc;border-radius:14px;padding:6px}.name small{font-weight:500;opacity:.65;margin-inline-start:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px}
+.opt span{font-weight:700;font-size:15px}.step{display:flex;align-items:center;gap:10px}
+.step button{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-size:20px;line-height:1}
+.step button.m{background:#e6e8f5;color:var(--navy)}.step b{min-width:20px;text-align:center}
+footer{color:#fff;text-align:center;padding:18px 0;line-height:2}footer a{color:var(--yellow);font-weight:700}
+#bar{position:fixed;inset-inline:0;bottom:0;background:#fff;padding:10px 14px;box-shadow:0 -4px 16px #0005;z-index:3}
+#bar a{display:block;max-width:560px;margin:auto;background:#128c4a;color:#fff;text-align:center;text-decoration:none;padding:13px;border-radius:30px;font-weight:900}
+</style></head><body><main>
+<header><img src="logo.png" alt="Best Clean"><p>اختار القطع وابعت طلبك على واتساب</p></header>
+<nav id="nav"></nav><div id="list"></div>
+<footer>X Mall - Ahmed Okasha St. - Banafseg<br>
+<a href="tel:01002511414">01002511414</a> · <a href="tel:01143437030">01143437030</a><br>
+<a href="https://www.facebook.com/Bestclean1/" target="_blank" rel="noopener">باقي الخدمات والعروض على صفحتنا في فيسبوك</a></footer>
+</main><div id="bar"><a id="wa" target="_blank" rel="noopener"></a></div>
+<script>
+// [عربي, English, كي, دراي]
+const clothes=[["تي شيرت","T-shirt",15,40],["قميص","Shirt",16,45],["بنطلون","Pants",17,50],["سويت شيرت","Sweatshirt",25,70],["بلوفر","Pullover",25,70],["ترينج","Tracksuit",40,90],["شورت","Short",15,35],["بدلة (2 قطعة)","Suit",90,180],["جاكيت","Jacket",40,100],["جيب","Skirt",25,60],["بالطو","Coat",60,150],["بيجامه","Pajamas",30,90],["بلوزة","Blouse",20,50],["عباية","Abaya",40,90],["فستان عادي","Casual Dress",80,200],["فستان سواريه / زفاف","Wedding Dress",null]];
+// [عربي, English, السعر, ملحوظة]
+const home=[["بطانية - لحاف صغير","Small Blanket",120],["بطانية - لحاف كبير","Large Blanket",150],["ملاية - كيس مرتبة","Bed Sheet",60],["كوفيرتا","Comforter",80],["مفرش سرير","Bedspread",100],["سجاد عادي","Regular Carpet",45,"للمتر"],["سجاد شمواه - حرير","Silk Carpet",50,"للمتر"]];
+const shoes=[["حذاء - كوتشي","Shoes",150,"تبدأ من"],["شنطة مدرسة","School Bag",150,"تبدأ من"],["شنطة كروس","Cross Bag",100,"تبدأ من"],["شنطة سفر","Travel Bag",150,"تبدأ من"],["تصليح أحذية","Shoe Repair",null]];
+
+const B='#1f62ff',C='#00aeef',Y='#ffc200',N='#020463',P=(d,f)=>`<path d="${d}" fill="${f}"/>`,L=(d,c='#fff',w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,R=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const tee=f=>P("M22 8L6 16L11 29L18 26V56H46V26L53 29L58 16L42 8Q32 18 22 8Z",f);
+const long=(f,b=54)=>P(`M22 8L11 14L5 45L13 47L18 27V${b}H46V27L51 47L59 45L53 14L42 8Q32 16 22 8Z`,f);
+const legs=(f,b)=>P(`M18 8H46L50 ${b}H36L32 24L28 ${b}H14Z`,f);
+const btn=ys=>ys.map(y=>`<circle cx="32" cy="${y}" r="2" fill="#fff"/>`).join("");
+const shoe=P("M6 26L22 24L32 34L52 38Q60 40 58 48H6Z",B)+R(6,46,52,6,N,2)+L("M25 31l-4 5M31 35l-4 5");
+const ICONS=[
+[tee(B), long(C)+L("M26 11l6 7l6-7M32 19v34")+btn([26,35,44]), legs(N,58)+L("M19 13H45"),
+ long(Y)+R(18,49,28,6,N,1)+L("M24 36h16",N), long(B)+L("M19 30h26M19 38h26")+R(18,49,28,6,C,1),
+ long(N,34)+P("M20 36H44L48 60H36L32 46L28 60H16Z",N)+L("M32 12v20",C)+L("M20 41l-2 16M44 41l2 16",C),
+ legs(C,40)+L("M19 13H45"), long(N)+P("M25 9L32 34L39 9Z","#fff")+P("M31 14h2l3 16l-4 4l-4-4Z",Y),
+ long(B)+L("M32 14v40")+R(21,38,7,6,N,1)+R(36,38,7,6,N,1), P("M22 12H42L54 54Q32 62 10 54Z",C)+R(21,10,22,7,N,2)+L("M27 22l-5 32M37 22l5 32"),
+ long("#a86b32",60)+P("M24 9L32 26L40 9Z","#fff")+L("M32 26v32",N)+R(18,36,28,4,N,1), long(C,34)+legs(C,60).replace("M18 8","M18 36").replace("32 24","32 46")+btn([16,24])+L("M22 30v2M42 30v2"),
+ P("M23 8L10 18L16 30L21 26L17 52H47L43 26L48 30L54 18L41 8Q32 24 23 8Z","#e0569b"),
+ P("M25 6L14 14L6 42L14 45L20 26L12 60H52L44 26L50 45L58 42L50 14L39 6Q32 12 25 6Z",N)+L("M32 12v46",Y),
+ P("M24 6h4q4 5 8 0h4l-2 18L54 58H10L26 24Z","#e0393f")+R(24,23,16,4,N,1),
+ P("M24 6h4q4 6 8 0h4l-3 20Q56 40 60 60H4Q8 40 27 26Z","#f4ecff")+L("M24 6l3 20h10l3-20M27 26Q14 40 12 58M37 26Q50 40 52 58M32 28v30","#9a7bd0",2)],
+[R(14,18,36,30,C,7)+L("M14 30h36M14 39h36"), R(5,12,54,42,B,8)+L("M5 26h54M5 40h54"),
+ R(8,14,48,38,"#8fd3f4",4)+R(8,14,48,12,N,4)+L("M14 36h36M14 44h36"), R(10,10,44,46,Y,9)+L("M14 14l36 38M50 14L14 52","#fff",2),
+ P("M10 22H54L60 54H4Z","#e0569b")+R(14,12,16,12,N)+R(34,12,16,12,N)+L("M12 40h40"),
+ R(12,8,40,48,"#c0392b",2)+R(18,15,28,34,Y,1)+P("M32 22l9 10l-9 10l-9-10Z",N)+L("M16 3v5M26 3v5M38 3v5M48 3v5M16 56v5M26 56v5M38 56v5M48 56v5","#c0392b"),
+ R(12,8,40,48,N,2)+R(18,15,28,34,C,1)+'<ellipse cx="32" cy="32" rx="9" ry="13" fill="#fff"/>'+L("M16 3v5M26 3v5M38 3v5M48 3v5M16 56v5M26 56v5M38 56v5M48 56v5",N)],
+[shoe, L("M24 14q8-12 16 0",N,4)+R(12,13,40,45,B,12)+R(19,34,26,18,Y,5)+L("M24 40h16",N),
+ L("M14 30L40 6L50 30",N,4)+R(10,28,44,28,C,8)+P("M10 34q22 20 44 0v-6H10Z",B), L("M24 18V8h16v10",N,4)+R(8,17,48,38,"#a86b32",7)+L("M20 18v36M44 18v36",Y,4)+R(15,55,6,5,N,2)+R(43,55,6,5,N,2),
+ shoe+'<circle cx="48" cy="16" r="13" fill="#ffc200"/>'+L("M42 22l11-11M43 11l10 11",N,3)]];
+const pic=(c,i)=>`<svg class="pic" viewBox="0 0 64 64" aria-hidden="true">${ICONS[c][i]}</svg>`;
+const items={};
+const conv=(id,a)=>a.map((r,i)=>{let opts;
+ if(id=="c")opts=r[2]==null?[["",null,""]]:[["مكوى",r[2],""],["دراي كلين",r[3],""]];
+ else opts=[["",r[2],r[3]||""]];
+ return {pic:pic("chs".indexOf(id),i),ar:r[0],en:r[1],opts:opts.map((o,j)=>{const k=id+i+"_"+j;items[k]={label:r[0]+(o[0]?" - "+o[0]:""),price:o[1],note:o[2]};return [k,...o]})}});
+const cats=[["ملابس",conv("c",clothes)],["مفروشات وسجاد",conv("h",home)],["أحذية وشنط",conv("s",shoes)]];
+const saved=window.claude?.hot?.data||{};
+let qty=saved.qty||{},tab=saved.tab||0;
+window.claude?.hot?.snapshot?.(()=>({qty,tab}));
+const price=(p,n)=>p==null?"حسب الشغل":(n=="تبدأ من"?"تبدأ من "+p:p)+" ج"+(n=="للمتر"?" للمتر":"");
+function draw(){
+ nav.innerHTML=cats.map((c,i)=>`<button data-t="${i}" aria-pressed="${i==tab}">${c[0]}</button>`).join("");
+ list.innerHTML=cats[tab][1].map(r=>`<div class="row"><div class="name">${r.pic}<div>${r.ar}<small>${r.en}</small></div></div>`+r.opts.map(([k,l,p,n])=>`<div class="opt"><span>${l?l+": ":""}${price(p,n)}</span><div class="step">${qty[k]?`<button class="m" data-k="${k}" data-d="-1" aria-label="نقص">−</button><b>${qty[k]}</b>`:""}<button data-k="${k}" data-d="1" aria-label="زود">+</button></div></div>`).join("")+`</div>`).join("");
+ let total=0,n=0,approx=false,lines=[];
+ for(const k in qty){const it=items[k],q=qty[k];n+=q;
+  if(it.price==null||it.note)approx=true; if(it.price!=null)total+=it.price*q;
+  lines.push(`- ${it.label} × ${q}${it.note=="للمتر"?" متر":""}`);}
+ const msg=n?`أهلاً بيست كلين، عايز أطلب:\n${lines.join("\n")}\nالإجمالي المبدئي: ${total} جنيه`:"أهلاً بيست كلين، عايز أستفسر";
+ wa.href="https://wa.me/201002511414?text="+encodeURIComponent(msg);
+ wa.textContent=n?`ابعت الطلب على واتساب (${n}) · ${total} ج${approx?" مبدئياً":""}`:"كلمنا على واتساب";
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.t!=null)tab=+b.dataset.t;else{const k=b.dataset.k;qty[k]=(qty[k]||0)+ +b.dataset.d;if(qty[k]<=0)delete qty[k];}draw();});
+draw();
+</script></body></html>
